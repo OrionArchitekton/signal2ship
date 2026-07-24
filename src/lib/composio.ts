@@ -16,9 +16,16 @@ type ComposioResult = {
 };
 
 export function getDispatchTarget() {
+  const owner = process.env.DISPATCH_GITHUB_OWNER;
+  const repo = process.env.DISPATCH_GITHUB_REPO;
+  if (process.env.DISPATCH_ENABLED === "true" && (!owner || !repo)) {
+    throw new Error(
+      "DISPATCH_GITHUB_OWNER and DISPATCH_GITHUB_REPO are required for live dispatch",
+    );
+  }
   return {
-    owner: process.env.DISPATCH_GITHUB_OWNER ?? "OrionArchitekton",
-    repo: process.env.DISPATCH_GITHUB_REPO ?? "signal2ship",
+    owner: owner ?? "OrionArchitekton",
+    repo: repo ?? "signal2ship",
   };
 }
 
@@ -27,7 +34,7 @@ export async function dispatchGitHubIssue(input: {
   body: string;
 }): Promise<{ url: string; number: number | null; title: string }> {
   const { owner, repo } = getDispatchTarget();
-  const binary = process.env.COMPOSIO_BIN ?? "/home/orion/.composio/composio";
+  const binary = process.env.COMPOSIO_BIN ?? "composio";
 
   const { stdout } = await run(
     binary,

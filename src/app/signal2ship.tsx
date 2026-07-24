@@ -51,10 +51,12 @@ export function Signal2Ship() {
 
   const stage = dispatch ? 4 : investigation ? 3 : busy ? 2 : 1;
   const factsSupported = useMemo(
-    () =>
-      investigation?.capsule.facts.filter((fact) =>
+    () => {
+      if (!investigation) return 0;
+      return investigation.capsule.facts.filter((fact) =>
         investigation.evidence.some((item) => item.url === fact.evidenceUrl),
-      ).length ?? 0,
+      ).length;
+    },
     [investigation],
   );
 

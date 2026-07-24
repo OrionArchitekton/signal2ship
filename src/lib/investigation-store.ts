@@ -49,6 +49,11 @@ export function stageInvestigation(input: {
   sessionId: string;
   now?: number;
 }) {
+  const now = input.now ?? Date.now();
+  for (const [id, staged] of stagedInvestigations) {
+    if (staged.expiresAt < now) stagedInvestigations.delete(id);
+  }
+
   const issue = buildDispatchIssue(input);
   const target = getDispatchTarget();
   const previewHash = createHash("sha256")
@@ -61,7 +66,7 @@ export function stageInvestigation(input: {
 
   stagedInvestigations.set(investigationId, {
     sessionId: input.sessionId,
-    expiresAt: (input.now ?? Date.now()) + PLAN_TTL_MS,
+    expiresAt: now + PLAN_TTL_MS,
     previewHash,
     issue,
   });

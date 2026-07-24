@@ -1,4 +1,4 @@
-const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 
 export function assertLocalSameOrigin(request: Request) {
   const requestUrl = new URL(request.url);
